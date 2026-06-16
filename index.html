@@ -1,0 +1,507 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AI Comparison Tabs</title>
+  <style>
+    :root {
+      /* โทนสี Earth Tone */
+      --bg: #F4F1EB;
+      --panel: #FFFFFF;
+      --text: #3D3630;
+      --muted: #787067;
+      --line: #E2DDD3;
+      --accent: #B66D52;
+      --accent2: #6B8E7B;
+      --danger: #C06C5F;
+      --warn: #D19C4C;
+      --shadow: 0 12px 36px rgba(61, 54, 48, 0.06);
+      --shadow-sm: 0 4px 12px rgba(61, 54, 48, 0.03);
+    }
+
+    * { box-sizing: border-box; }
+    
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      background: linear-gradient(135deg, #FAF9F6, var(--bg));
+      color: var(--text);
+      line-height: 1.7;
+    }
+
+    .wrap {
+      width: min(1180px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 32px 0 48px;
+    }
+
+    .hero {
+      padding: 36px;
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      background: var(--panel);
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 24px;
+    }
+
+    .hero h1 {
+      margin: 0 0 12px;
+      font-size: clamp(28px, 4vw, 48px);
+      line-height: 1.1;
+      color: var(--accent);
+    }
+
+    .hero p {
+      margin: 0;
+      color: var(--muted);
+      max-width: 76ch;
+      font-size: 1.05rem;
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin: 24px 0;
+    }
+
+    .tab-btn {
+      appearance: none;
+      border: 1px solid var(--line);
+      background: #EBE5DB;
+      color: var(--text);
+      padding: 12px 20px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 1rem;
+      transition: all 0.3s ease;
+    }
+
+    .tab-btn:hover {
+      background: #E2DDD3;
+      transform: translateY(-1px);
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #FFF;
+      box-shadow: 0 4px 12px rgba(182, 109, 82, 0.25);
+    }
+
+    .tab-panel { 
+      display: none; 
+      animation: fadeIn 0.4s ease forwards;
+    }
+    
+    .tab-panel.active { 
+      display: block; 
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      padding: 32px;
+      border-radius: 24px;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      box-shadow: var(--shadow);
+    }
+
+    .topline {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: flex-start;
+      margin-bottom: 8px;
+    }
+
+    .brand {
+      margin: 0;
+      font-size: 1.5rem;
+      color: var(--text);
+    }
+
+    .chip {
+      display: inline-flex;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(182, 109, 82, 0.12);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      letter-spacing: 0.05em;
+    }
+
+    .meta {
+      margin: 0 0 20px;
+      color: var(--muted);
+      font-size: 1.05rem;
+    }
+
+    /* Score Grid Styles */
+    .score-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+      gap: 12px;
+      margin: 24px 0;
+    }
+
+    .score-item {
+      background: rgba(120, 112, 103, 0.04);
+      border: 1px solid var(--line);
+      padding: 12px;
+      border-radius: 16px;
+      text-align: center;
+    }
+
+    .score-label {
+      font-size: 11px;
+      color: var(--muted);
+      text-transform: uppercase;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      margin-bottom: 4px;
+    }
+
+    .score-value {
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .section-box {
+      margin-top: 16px;
+      padding: 18px 20px;
+      border-radius: 16px;
+      border: 1px solid var(--line);
+    }
+
+    .good {
+      background: rgba(107, 142, 123, 0.08);
+      border-left: 4px solid var(--accent2);
+    }
+
+    .bad {
+      background: rgba(192, 108, 95, 0.08);
+      border-left: 4px solid var(--danger);
+    }
+
+    .note {
+      background: rgba(209, 156, 76, 0.08);
+      border-left: 4px solid var(--warn);
+    }
+
+    /* Use Case Box Styles */
+    .use-case {
+      margin-top: 16px;
+      padding: 18px 20px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #F4F1EB, #EBE5DB);
+      border-left: 4px solid var(--text);
+    }
+
+    .use-case .label {
+      color: var(--text);
+    }
+
+    .label {
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      margin-bottom: 8px;
+      color: var(--text);
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .pill {
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: #F4F1EB;
+      border: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    ul {
+      margin: 0;
+      padding-left: 20px;
+      color: var(--text);
+    }
+
+    li { margin: 6px 0; }
+
+    .footer {
+      margin-top: 24px;
+      padding: 20px;
+      border-radius: 16px;
+      background: transparent;
+      border: 1px dashed var(--muted);
+      color: var(--muted);
+      text-align: center;
+      font-size: 0.95rem;
+    }
+
+    @media (max-width: 720px) {
+      .hero, .card { padding: 24px; }
+      .topline { flex-direction: column; }
+      .tab-btn { width: 100%; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="hero">
+      <h1>AI Comparison</h1>
+      <p>เจาะลึกความสามารถของ AI แต่ละโมเดล พร้อมคะแนนประเมินและตัวอย่างการนำไปใช้งานจริง เพื่อประกอบการตัดสินใจเลือกเครื่องมือที่เหมาะสมที่สุดกับโปรเจกต์ของคุณ</p>
+    </section>
+
+    <div class="tabs" role="tablist" aria-label="AI comparison tabs">
+      <button class="tab-btn active" data-tab="gemini">Gemini</button>
+      <button class="tab-btn" data-tab="gpt">GPT</button>
+      <button class="tab-btn" data-tab="grok">Grok</button>
+      <button class="tab-btn" data-tab="perplexity">Perplexity</button>
+      <button class="tab-btn" data-tab="claude">Claude</button>
+    </div>
+
+    <!-- Gemini Panel -->
+    <section id="gemini" class="tab-panel active">
+      <div class="card">
+        <div class="topline">
+          <h2 class="brand">Google · Gemini 3 Pro</h2>
+          <span class="chip">Context Tokens</span>
+        </div>
+        <p class="meta">นักวิเคราะห์สายวิทยาศาสตร์ จำได้เยอะที่สุด มองเห็นภาพรวมของข้อมูลมหาศาลได้พร้อมกัน</p>
+
+        <div class="score-grid">
+          <div class="score-item"><div class="score-label">วิเคราะห์ข้อมูล</div><div class="score-value">9.5/10</div></div>
+          <div class="score-item"><div class="score-label">อ่านเอกสารยาว</div><div class="score-value">10/10</div></div>
+          <div class="score-item"><div class="score-label">เขียนโค้ด</div><div class="score-value">7.5/10</div></div>
+        </div>
+
+        <div class="section-box good">
+          <div class="label">จุดเด่น</div>
+          <div>
+            เหมาะกับงานที่มีข้อมูลจำนวนมากและมีความเชื่อมโยงหลายส่วน เพราะจุดแข็งอยู่ที่การมองภาพรวมและจับบริบทได้ดี มักทำงานได้ดีเมื่อโจทย์ต้องอ่านเอกสารยาว เปรียบเทียบข้อมูลหลายแหล่ง หรือสรุปสาระสำคัญจากข้อมูลที่ซับซ้อน
+          </div>
+        </div>
+
+        <div class="use-case">
+          <div class="label">💡 ตัวอย่างการใช้งานจริง</div>
+          <div>
+            <strong>การวิเคราะห์ข้อมูลระบบหลังบ้าน:</strong> โยนข้อมูลตั๋วแจ้งซ่อม (Ticket) ที่ตกค้างจำนวนมหาศาลลงไป เพื่อให้ Gemini สแกนหารูปแบบการส่งต่อผิดพลาด (Misrouting) และสรุปสาเหตุของปัญหา พร้อมให้อ่านเอกสารกระบวนการทำงานเดิม (AS-IS Process) ยาวๆ เพื่อประเมินหาจุดที่ควรปรับปรุง
+          </div>
+        </div>
+
+        <div class="section-box bad">
+          <div class="label">ข้อจำกัด</div>
+          <div>ด้านโค้ดดิ้งยังตามหลัง Claude และ GPT เล็กน้อยในบางเบนช์มาร์ก จึงเหมาะเป็นตัวเด่นฝั่งวิเคราะห์และจัดการข้อมูลมากกว่างานเขียนโค้ดหนักๆ</div>
+        </div>
+
+        <div class="pill-row">
+          <span class="pill">วิเคราะห์ลึก</span>
+          <span class="pill">ข้อมูลเยอะ</span>
+          <span class="pill">มองภาพรวม</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- GPT Panel -->
+    <section id="gpt" class="tab-panel">
+      <div class="card">
+        <div class="topline">
+          <h2 class="brand">OpenAI · GPT-5.x</h2>
+          <span class="chip">Generalist</span>
+        </div>
+        <p class="meta">มือเก่งรอบด้าน ใช้งานง่าย ยืดหยุ่น และมีระบบนิเวศเสริมกว้างที่สุด</p>
+
+        <div class="score-grid">
+          <div class="score-item"><div class="score-label">ความยืดหยุ่น</div><div class="score-value">9.5/10</div></div>
+          <div class="score-item"><div class="score-label">ใช้งานง่าย</div><div class="score-value">10/10</div></div>
+          <div class="score-item"><div class="score-label">ตรรกะทั่วไป</div><div class="score-value">9.0/10</div></div>
+        </div>
+
+        <div class="section-box good">
+          <div class="label">จุดเด่น</div>
+          <div>
+            ตัวที่สมดุลและใช้งานง่าย เหมาะกับความต้องการหลายหน้าที่ในตัวเดียว เด่นทั้งงานคุย งานเขียน งานสรุป และงานช่วยคิดเชิงสร้างสรรค์ จุดแข็งคือความลื่นไหลในการโต้ตอบและความเป็นมิตรกับผู้ใช้
+          </div>
+        </div>
+
+        <div class="use-case">
+          <div class="label">💡 ตัวอย่างการใช้งานจริง</div>
+          <div>
+            <strong>การออกแบบบริการและบุคคลสมมติ (Service Design):</strong> ให้ GPT ช่วยจำลองและเขียน User Persona ของทีมสนับสนุน เช่น "คุณเป้" (Tier 1 Support) และ "คุณกูณ" (Tier 2 Specialist) เพื่อนำไปสร้าง User Journey Map และใช้ร่างเทมเพลตมาตรฐานในการสื่อสารประสานงาน
+          </div>
+        </div>
+
+        <div class="section-box bad">
+          <div class="label">ข้อจำกัด</div>
+          <div>ข้อมูลเรียลไทม์และข่าวสดยังไม่ไวเท่า Grok หรือ Perplexity เมื่อโจทย์ต้องอิงเหตุการณ์ล่าสุดมากๆ อาจต้องใช้ Plugin เสริม</div>
+        </div>
+
+        <div class="pill-row">
+          <span class="pill">อเนกประสงค์</span>
+          <span class="pill">ใช้ง่าย</span>
+          <span class="pill">workflow ครบ</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Grok Panel -->
+    <section id="grok" class="tab-panel">
+      <div class="card">
+        <div class="topline">
+          <h2 class="brand">xAI · Grok 4.x</h2>
+          <span class="chip">Realtime</span>
+        </div>
+        <p class="meta">ตัวเร็ว ตัวถูก รู้กระแสโลกแบบเรียลไทม์ผ่านแพลตฟอร์ม X</p>
+
+        <div class="score-grid">
+          <div class="score-item"><div class="score-label">ความเร็ว</div><div class="score-value">9.5/10</div></div>
+          <div class="score-item"><div class="score-label">เรียลไทม์</div><div class="score-value">10/10</div></div>
+          <div class="score-item"><div class="score-label">งานเขียนลึก</div><div class="score-value">7.0/10</div></div>
+        </div>
+
+        <div class="section-box good">
+          <div class="label">จุดเด่น</div>
+          <div>
+            เด่นเรื่องความเร็วและการตามกระแส มักให้มุมมองที่ตอบสนองต่อสถานการณ์ปัจจุบันได้ไว หากต้องการ AI ที่ช่วยดูบรรยากาศของโลกออนไลน์หรือจับกระแสแบบทันที Grok ทำได้ดีมาก
+          </div>
+        </div>
+
+        <div class="use-case">
+          <div class="label">💡 ตัวอย่างการใช้งานจริง</div>
+          <div>
+            <strong>การแจ้งเตือนสถานการณ์ฉุกเฉิน:</strong> ใช้เช็คเทรนด์แบบเรียลไทม์ในกรณีที่เกิดระบบไอทีขัดข้อง (System Outage) ขนาดใหญ่ เพื่อดูแนวโน้มการรายงานปัญหาของผู้ใช้งาน ทำให้คณะผู้ทำงานสามารถประเมินสถานการณ์และเตรียมตัวรับมือได้อย่างทันท่วงที
+          </div>
+        </div>
+
+        <div class="section-box bad">
+          <div class="label">ข้อจำกัด</div>
+          <div>งานวิเคราะห์ซับซ้อนและโค้ดดิงยังตามหลังบางรุ่น และคำตอบอาจสะท้อนมุมมองของผู้ใช้งาน X เป็นหลัก จึงควรตรวจสอบข้อมูลอีกชั้น</div>
+        </div>
+
+        <div class="pill-row">
+          <span class="pill">เร็ว</span>
+          <span class="pill">ตามกระแส</span>
+          <span class="pill">เรียลไทม์</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Perplexity Panel -->
+    <section id="perplexity" class="tab-panel">
+      <div class="card">
+        <div class="topline">
+          <h2 class="brand">Perplexity AI</h2>
+          <span class="chip">Citation-first</span>
+        </div>
+        <p class="meta">เครื่องมือค้นคว้าและวิจัยที่ให้แหล่งอ้างอิงมาด้วยอย่างชัดเจนทุกครั้ง</p>
+
+        <div class="score-grid">
+          <div class="score-item"><div class="score-label">ค้นคว้าวิจัย</div><div class="score-value">10/10</div></div>
+          <div class="score-item"><div class="score-label">ความน่าเชื่อถือ</div><div class="score-value">9.5/10</div></div>
+          <div class="score-item"><div class="score-label">ความคิดสร้างสรรค์</div><div class="score-value">6.5/10</div></div>
+        </div>
+
+        <div class="section-box good">
+          <div class="label">จุดเด่น</div>
+          <div>
+            เหมาะมากกับงานค้นคว้า เพราะเน้นการอ้างอิงแหล่งข้อมูล ช่วยสรุปข้อมูลหลายแหล่งให้เข้าใจเร็ว โดยยังเห็นที่มาของข้อมูลชัดเจน ช่วยลดโอกาสการเกิด Hallucination (การที่ AI คิดข้อมูลขึ้นมาเอง)
+          </div>
+        </div>
+
+        <div class="use-case">
+          <div class="label">💡 ตัวอย่างการใช้งานจริง</div>
+          <div>
+            <strong>การเขียนรายงานและหา Reference:</strong> ใช้ค้นคว้าหาทฤษฎี งานวิจัย หรือกรณีศึกษาที่เกี่ยวข้องกับ "ระบบสนับสนุนการตัดสินใจเพื่อการคัดกรองคำร้อง (Decision Support System for Ticket Triage)" เพื่อนำแหล่งอ้างอิงไปใช้ประกอบการเขียนบทนำ (Introduction) และสมมติฐานในรายงาน
+          </div>
+        </div>
+
+        <div class="section-box bad">
+          <div class="label">ข้อจำกัด</div>
+          <div>ไม่เน้นงานสร้างสรรค์ การแต่งนิยาย หรือโค้ดดิ้งเชิงลึกเป็นหลัก จึงเหมาะใช้เป็นตัวเสริมด้านการวิจัยมากกว่าตัวหลักรอบด้าน</div>
+        </div>
+
+        <div class="pill-row">
+          <span class="pill">มีแหล่งอ้างอิง</span>
+          <span class="pill">ค้นคว้าวิจัย</span>
+          <span class="pill">ตรวจสอบง่าย</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Claude Panel -->
+    <section id="claude" class="tab-panel">
+      <div class="card">
+        <div class="topline">
+          <h2 class="brand">Anthropic · Claude 3.5</h2>
+          <span class="chip">Reasoning</span>
+        </div>
+        <p class="meta">นักเขียน-นักเขียนโค้ดสายคิดรอบคอบ มีตรรกะที่เป็นระบบและแม่นยำสูง</p>
+
+        <div class="score-grid">
+          <div class="score-item"><div class="score-label">ตรรกะ/โค้ดดิ้ง</div><div class="score-value">10/10</div></div>
+          <div class="score-item"><div class="score-label">ความต่อเนื่อง</div><div class="score-value">9.5/10</div></div>
+          <div class="score-item"><div class="score-label">สไตล์การเขียน</div><div class="score-value">9.0/10</div></div>
+        </div>
+
+        <div class="section-box good">
+          <div class="label">จุดเด่น</div>
+          <div>
+            เด่นเรื่องการคิดเป็นขั้นตอน การอธิบายเป็นระบบ และการรักษาความต่อเนื่องของประเด็น (Context Tracking) ทำให้เหมาะกับบทความยาว บรีฟที่ซับซ้อน หรืองานเขียนโปรแกรมเชิงตรรกะ
+          </div>
+        </div>
+
+        <div class="use-case">
+          <div class="label">💡 ตัวอย่างการใช้งานจริง</div>
+          <div>
+            <strong>การออกแบบ Logic การคัดกรอง:</strong> ใช้ร่างลอจิกและเงื่อนไขสำหรับปุ่ม "Ai Triage" เพื่อสแกนรายละเอียดคำร้อง และเขียนข้อกำหนดที่รัดกุมว่า <em>"ระบบ AI ไม่ได้แม่นยำ 100% หากพบเคสยากที่ซับซ้อนหรือไม่เคยเจอมาก่อน ระบบจะต้องบังคับให้ข้ามไปใช้การประสานงานระหว่างทีม (Manual Coordination) แทน"</em>
+          </div>
+        </div>
+
+        <div class="section-box bad">
+          <div class="label">ข้อจำกัด</div>
+          <div>การค้นหาข้อมูลล่าสุดหรือข่าวสดอ่อนกว่าตัวอื่น (เว้นแต่เปิดใช้ฟีเจอร์ web search เพิ่มเติมในบางแพลน)</div>
+        </div>
+
+        <div class="pill-row">
+          <span class="pill">คิดเป็นระบบ</span>
+          <span class="pill">งานซับซ้อน</span>
+          <span class="pill">เขียนโค้ดเนี๊ยบ</span>
+        </div>
+      </div>
+    </section>
+
+    
+  </div>
+
+  <script>
+    const buttons = document.querySelectorAll('.tab-btn');
+    const panels = document.querySelectorAll('.tab-panel');
+
+    buttons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        buttons.forEach(b => b.classList.remove('active'));
+        panels.forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(btn.dataset.tab).classList.add('active');
+      });
+    });
+  </script>
+</body>
+</html>
